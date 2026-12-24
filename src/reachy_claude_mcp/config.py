@@ -9,6 +9,11 @@ from pathlib import Path
 # Data directory - where all persistent data is stored
 REACHY_HOME = Path(os.environ.get("REACHY_CLAUDE_HOME", Path.home() / ".reachy-claude"))
 
+# Robot connection settings
+# "localhost_only" for USB or simulation, "network" for a wireless robot, "auto" to try both
+CONNECTION_MODE = os.environ.get("REACHY_CONNECTION_MODE", "localhost_only")
+ROBOT_HOST = os.environ.get("REACHY_HOST", "reachy-mini.local")
+
 # Qdrant vector store settings
 QDRANT_HOST = os.environ.get("REACHY_QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.environ.get("REACHY_QDRANT_PORT", "6333"))

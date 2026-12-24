@@ -7,6 +7,7 @@ Supports multiple backends with automatic fallback:
 """
 
 import json
+import sys
 import urllib.request
 import urllib.error
 from typing import Protocol, runtime_checkable
@@ -78,7 +79,7 @@ class MLXBackend:
             self._model, self._tokenizer = load(self.model_name)
             return True
         except Exception as e:
-            print(f"Failed to load MLX model: {e}")
+            print(f"Failed to load MLX model: {e}", file=sys.stderr)
             return False
 
     def generate(self, prompt: str, max_tokens: int = 50) -> str:
@@ -162,7 +163,7 @@ class OllamaBackend:
                 return result.get("response", "").strip()
 
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as e:
-            print(f"Ollama request failed: {e}")
+            print(f"Ollama request failed: {e}", file=sys.stderr)
             return ""
 
 

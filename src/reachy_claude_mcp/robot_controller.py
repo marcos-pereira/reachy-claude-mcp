@@ -118,7 +118,7 @@ class RobotController:
 
     def __init__(
         self,
-        host: str = "localhost",
+        host: str = "reachy-mini.local",
         connection_mode: Literal["auto", "localhost_only", "network"] = "localhost_only",
         spawn_daemon: bool = False,
         use_sim: bool = False,
@@ -127,7 +127,7 @@ class RobotController:
         """Initialize the robot controller.
 
         Args:
-            host: Hostname of the robot (for future remote control).
+            host: Hostname of the robot, used in "network" and "auto" modes.
             connection_mode: How to connect to the daemon.
             spawn_daemon: Whether to spawn a daemon if none is running.
             use_sim: Whether to use simulation mode.
@@ -175,11 +175,16 @@ class RobotController:
             self._spawn_daemon_with_scene()
 
         self._mini = ReachyMini(
+            host=self._host,
             connection_mode=self._connection_mode,
             spawn_daemon=False,  # We handle spawning ourselves
             use_sim=self._use_sim,
             media_backend="no_media",  # Skip camera initialization
         )
+
+        # "no_media" makes the daemon release its camera and audio.
+        # Hand them back so that other apps on the robot keep working.
+        self._mini.acquire_media()
 
         # Load the emotions library
         self._emotions = RecordedMoves("pollen-robotics/reachy-mini-emotions-library")

@@ -1,6 +1,7 @@
 """Qdrant vector store for semantic project memory."""
 
 import hashlib
+import sys
 from datetime import datetime
 from dataclasses import dataclass
 from typing import Any
@@ -98,7 +99,7 @@ class VectorStore:
             return True
 
         except Exception as e:
-            print(f"Failed to initialize vector store: {e}")
+            print(f"Failed to initialize vector store: {e}", file=sys.stderr)
             return False
 
     def _ensure_collections(self):

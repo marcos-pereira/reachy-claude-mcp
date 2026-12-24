@@ -56,9 +56,9 @@ async def _download_file(url: str, dest: Path) -> None:
     loop = asyncio.get_event_loop()
 
     def _download():
-        print(f"Downloading {url}...")
+        print(f"Downloading {url}...", file=sys.stderr)
         urllib.request.urlretrieve(url, dest)
-        print(f"Saved to {dest}")
+        print(f"Saved to {dest}", file=sys.stderr)
 
     await loop.run_in_executor(None, _download)
 
@@ -95,7 +95,7 @@ class PiperTTS:
 
         # Download if not present
         if not model_path.exists():
-            print(f"Voice model not found. Downloading to {model_path}...")
+            print(f"Voice model not found. Downloading to {model_path}...", file=sys.stderr)
             await _download_file(VOICE_MODEL_URL, model_path)
 
         if not config_path.exists():

@@ -3,6 +3,7 @@
 Uses pluggable backends (MLX, Ollama) with automatic fallback to keyword matching.
 """
 
+import sys
 from datetime import datetime
 from typing import Literal
 
@@ -25,7 +26,7 @@ class LLMAnalyzer:
             self._backend = get_best_backend()
             self._backend_checked = True
             if self._backend:
-                print(f"Using LLM backend: {self._backend.name}")
+                print(f"Using LLM backend: {self._backend.name}", file=sys.stderr)
         return self._backend
 
     @property

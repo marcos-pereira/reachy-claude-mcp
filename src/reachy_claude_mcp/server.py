@@ -4,6 +4,7 @@ import os
 
 from mcp.server.fastmcp import FastMCP
 
+from .config import CONNECTION_MODE, ROBOT_HOST
 from .robot_controller import RobotController, EMOTION_MAPPING, DANCE_MAPPING
 from .tts import PiperTTS
 from .memory import MemoryManager
@@ -23,7 +24,7 @@ def get_controller() -> RobotController:
     """Get or create the robot controller."""
     global _controller
     if _controller is None:
-        _controller = RobotController(connection_mode="localhost_only")
+        _controller = RobotController(host=ROBOT_HOST, connection_mode=CONNECTION_MODE)
     return _controller
 
 

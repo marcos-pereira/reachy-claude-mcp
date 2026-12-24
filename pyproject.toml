@@ -35,7 +35,7 @@ classifiers = [
 dependencies = [
     "reachy-mini[mujoco]>=0.1.0",
     "piper-tts>=1.2.0",
-    "mcp[cli]>=1.0.0",
+    "mcp[cli]>=1.0.0,<2",
     "psutil>=5.9.0",
 ]
 
