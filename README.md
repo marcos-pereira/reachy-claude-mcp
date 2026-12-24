@@ -62,6 +62,64 @@ Reachy reacts to your coding sessions with emotions, speech, and celebratory dan
 
 5. **(Optional) Add instructions for Claude** - Copy [`examples/CLAUDE.md`](examples/CLAUDE.md) to your project root or `~/projects/CLAUDE.md`. This teaches Claude when and how to use Reachy's tools effectively.
 
+6. **(Optional) Make Reachy move on its own** while Claude works - see [Add Reachy to a Project](#add-reachy-to-a-project).
+
+## Add Reachy to a Project
+
+These steps make Reachy move on its own while Claude thinks, runs commands, edits files or hits an error, in one of your GitHub projects. They need Linux or macOS, `python3`, and the MCP server from the [Quick Start](#quick-start) for speech.
+
+**1. Set the two paths**, to this repository and to your project:
+
+```bash
+REACHY_REPO=~/reachy-claude-mcp
+PROJECT=~/my-project
+```
+
+**2. Copy the hook script and Claude's instructions** into the project's `.claude` directory:
+
+```bash
+mkdir -p "$PROJECT/.claude/hooks" "$PROJECT/.claude/rules"
+cp "$REACHY_REPO/examples/hooks/reachy_reactions.py" "$PROJECT/.claude/hooks/"
+cp "$REACHY_REPO/examples/CLAUDE.md" "$PROJECT/.claude/rules/reachy-claude-mcp.md"
+```
+
+**3. Register the hooks.** Use only one of these.
+
+If the project has **no** `.claude/settings.json`:
+
+```bash
+cp "$REACHY_REPO/examples/settings.json" "$PROJECT/.claude/settings.json"
+```
+
+If it **already has one**, merge the hooks into it so that your settings are kept. This needs `jq`. Run it once, because a second run registers the hooks twice:
+
+```bash
+cd "$PROJECT/.claude"
+cp settings.json settings.json.bak
+jq -s '.[0] as $mine | .[1].hooks as $reachy
+  | $mine + {hooks: (reduce ($reachy | to_entries[]) as $event
+      ($mine.hooks // {}; .[$event.key] += $event.value))}' \
+  settings.json.bak "$REACHY_REPO/examples/settings.json" > settings.json.new \
+  && mv settings.json.new settings.json
+```
+
+Check the result, then delete `settings.json.bak`.
+
+**4. Commit the files** to your project, on a new branch:
+
+```bash
+cd "$PROJECT"
+git switch -c feature/reachy-reactions
+git add .claude/hooks/reachy_reactions.py .claude/rules/reachy-claude-mcp.md .claude/settings.json
+git commit -m "Add Reachy reactions to Claude Code"
+```
+
+If git says the files are ignored, the project's `.gitignore` excludes `.claude/`. Remove that line, or add the files with `git add -f`.
+
+**5. Wake the robot and start a new Claude Code session** in the project. `/hooks` lists the registered hooks.
+
+The hooks look for the robot at `reachy-mini.local`. For the simulation or a USB robot, run `export REACHY_HOST=localhost` before starting Claude Code. Anyone who opens the project without a robot can keep working normally: the hooks do nothing when it is unreachable or asleep.
+
 ## Installation Options
 
 ### Basic (robot + TTS only)
