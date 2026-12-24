@@ -1,18 +1,23 @@
 """Piper TTS wrapper for local text-to-speech synthesis.
 
-Supports cross-platform audio playback (macOS, Linux, Windows) and
-auto-downloads voice models on first use.
+Plays on the robot's own speaker in network mode, and on this computer
+(macOS, Linux, Windows) otherwise. Auto-downloads voice models on first use.
 """
 
 import asyncio
+import json
 import platform
 import shutil
 import sys
 import tempfile
 import urllib.request
+import uuid
+import wave
 from pathlib import Path
 
 from .config import (
+    CONNECTION_MODE,
+    ROBOT_HOST,
     VOICE_MODEL,
     VOICE_MODEL_URL,
     VOICE_CONFIG_URL,
@@ -49,6 +54,37 @@ def _get_audio_player() -> tuple[str, list[str], bool]:
         return "powershell", ["-c", "(New-Object Media.SoundPlayer '{file}').PlaySync()"], True
     else:
         raise RuntimeError(f"Unsupported platform: {system}")
+
+
+def _play_on_robot(wav_path: str) -> float:
+    """Upload a WAV file to the robot and start playing it on its speaker.
+
+    Returns:
+        Duration of the sound in seconds. Playback continues after returning.
+    """
+    media_url = f"http://{ROBOT_HOST}:8000/api/media"
+    # A fixed name, so each sentence replaces the previous one on the robot
+    file_name = "reachy_claude_speech.wav"
+    boundary = uuid.uuid4().hex
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="file"; filename="{file_name}"\r\n'
+        "Content-Type: audio/wav\r\n\r\n"
+    ).encode() + Path(wav_path).read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+
+    requests = [
+        ("sounds/upload", body, f"multipart/form-data; boundary={boundary}"),
+        ("play_sound", json.dumps({"file": file_name}).encode(), "application/json"),
+    ]
+    for path, data, content_type in requests:
+        request = urllib.request.Request(
+            f"{media_url}/{path}", data=data, headers={"Content-Type": content_type}
+        )
+        with urllib.request.urlopen(request, timeout=15):
+            pass
+
+    with wave.open(wav_path) as wav_file:
+        return wav_file.getnframes() / wav_file.getframerate()
 
 
 async def _download_file(url: str, dest: Path) -> None:
@@ -150,6 +186,12 @@ class PiperTTS:
             if process.returncode != 0:
                 error_msg = stderr.decode() if stderr else "Unknown error"
                 raise RuntimeError(f"Piper TTS failed: {error_msg}")
+
+            if CONNECTION_MODE == "network":
+                duration = await asyncio.to_thread(_play_on_robot, temp_path)
+                # Wait for the end, so that queued sentences do not overlap
+                await asyncio.sleep(duration)
+                return
 
             # Play the audio using platform-appropriate player
             player_cmd, player_args, uses_placeholder = self._get_audio_player()

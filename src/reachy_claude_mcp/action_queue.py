@@ -220,6 +220,7 @@ class ActionQueue:
                     return_exceptions=True
                 )
                 emotion_result = results[0]
+                self._raise_if_speech_failed(results[1])
                 if isinstance(emotion_result, Exception):
                     emotion_result = f"Error: {emotion_result}"
                 return f"Played emotion '{emotion_result}' and spoke: {action.text}"
@@ -236,12 +237,19 @@ class ActionQueue:
                     return_exceptions=True
                 )
                 dance_result = results[0]
+                self._raise_if_speech_failed(results[1])
                 if isinstance(dance_result, Exception):
                     dance_result = f"Error: {dance_result}"
                 return f"Performed dance '{dance_result}' and spoke: {action.text}"
 
         # Should never reach here since all ActionType variants are handled
         raise ValueError(f"Unhandled action type: {action.action_type}")  # pragma: no cover
+
+    @staticmethod
+    def _raise_if_speech_failed(speech_result: object) -> None:
+        """Surface a speech error that asyncio.gather returned as a value."""
+        if isinstance(speech_result, Exception):
+            raise RuntimeError(f"🔇 Speech failed: {speech_result}") from speech_result
 
     def enqueue_emotion(
         self,

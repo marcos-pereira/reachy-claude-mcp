@@ -142,7 +142,7 @@ Follow the [Reachy Mini setup guide](https://docs.pollen-robotics.com/reachy-min
 | `REACHY_CLAUDE_HOME` | `~/.reachy-claude` | Data directory for database, memory, voice models |
 | **Robot Settings** | | |
 | `REACHY_CONNECTION_MODE` | `localhost_only` | `localhost_only`, `network` (wireless robot) or `auto` |
-| `REACHY_HOST` | `reachy-mini.local` | Robot hostname, used in `network` and `auto` modes |
+| `REACHY_HOST` | `reachy-mini.local` | Robot hostname, used in `network` and `auto` modes. In `network` mode speech plays on the robot's speaker |
 | **LLM Settings** | | |
 | `REACHY_LLM_MODEL` | `mlx-community/Qwen2.5-1.5B-Instruct-4bit` | MLX model (Apple Silicon) |
 | `REACHY_OLLAMA_HOST` | `http://localhost:11434` | Ollama server URL |
